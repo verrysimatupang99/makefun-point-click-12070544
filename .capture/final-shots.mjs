@@ -69,9 +69,14 @@ await withBrowser(async (cdp) => {
   await click(cdp, 'chalkWall', 560);
   await click(cdp, 'crateStack', 4200);
   await click(cdp, 'damasAlley', 140);
+  await choose(cdp, 'playTapeFact');
+  const deduced = await cdp.evaluate('window.kostGame.confirmDeduction(\'heartbeat-signal\')');
+  if (!deduced) throw new Error('heartbeat deduction was not ready');
+  await cdp.evaluate('window.kostGame.reveal(true)');
   await use(cdp, 'coconutOil', 'wedangCart', 720);
   await hover(cdp, 874, 468);
   await shot(cdp, '1-cover.jpg');
+  await cdp.evaluate('window.kostGame.reveal(false)');
 
   await choose(cdp, 'askCrank');
   await choose(cdp, 'giveRoofKey');
@@ -89,11 +94,10 @@ await withBrowser(async (cdp) => {
   await use(cdp, 'clearLens', 'signalLantern');
   await use(cdp, 'cottonThread', 'signalLantern');
   await click(cdp, 'signalLantern', 250);
-  await cdp.evaluate('window.kostGame.cycleSignal(0); window.kostGame.cycleSignal(1)');
+  await cdp.evaluate('window.kostGame.cycleSignal(0); window.kostGame.cycleSignal(1); window.kostGame.cycleSignal(1); window.kostGame.cycleSignal(2)');
   await sleep(180);
   await shot(cdp, '3-signal.jpg');
 
-  await cdp.evaluate('window.kostGame.cycleSignal(1); window.kostGame.cycleSignal(2)');
   await sleep(100);
   const solved = await cdp.evaluate('window.kostGame.testSignal()');
   if (!solved) throw new Error('signal sequence did not solve');

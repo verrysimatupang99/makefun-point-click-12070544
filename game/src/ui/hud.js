@@ -1,6 +1,8 @@
 import { inventoryCount, itemDescription, itemDisplayName, itemFullName, itemIcon, ITEM_ORDER } from '../content/items.js';
+import { memoryLabelsFor, npcTrustLine } from '../content/memory.js';
 import { sceneCounts } from '../content/scenes.js';
 import { OBJECTIVES, SIGNAL_SEQUENCE } from '../content/story.js';
+import { confirmedDeductionCount, deductionStates, readyDeductionCount } from '../systems/deductions.js';
 import { inventoryPuzzleCount } from '../systems/interactions.js';
 import { completedChainCount, currentObjective, objectiveStates, scenesVisitedCount } from '../state.js';
 
@@ -72,9 +74,10 @@ export class GameUi {
   renderSignal(state) {
     if (!this.signalOpen) return;
     const readout = this.signalPanel.querySelector('.signal-readout');
+    const aligned = state.signalPanels.filter((panel, index) => panel === SIGNAL_SEQUENCE[index]).length;
     readout.innerHTML = state.flags.tapeHeard
-      ? '<span>Aksa’s tape trace</span><strong>RED · CLEAR · RED</strong>'
-      : '<span>trace unknown</span><strong>LISTEN IN ROOM 13</strong>';
+      ? `<span>Aksa’s tape trace</span><strong>RED · CLEAR · RED</strong><em>${aligned}/3 aligned</em>`
+      : '<span>trace unknown</span><strong>LISTEN IN ROOM 13</strong><em>no testimony yet</em>';
     this.signalLamps.innerHTML = '';
     state.signalPanels.forEach((panelState, index) => {
       const button = document.createElement('button');
@@ -98,7 +101,7 @@ export class GameUi {
   renderInventory(state) {
     const dock = this.el.inventory;
     dock.innerHTML = '';
-    const slotCount = 10;
+    const slotCount = Math.max(12, state.inventory.length);
     for (let index = 0; index < slotCount; index += 1) {
       const itemId = state.inventory[index];
       const slot = document.createElement('button');
@@ -138,8 +141,10 @@ export class GameUi {
   renderContentMeter(state) {
     const counts = sceneCounts();
     const chainDone = completedChainCount(state);
-    this.el.contentMeter.textContent = `${counts.scenes} scenes · ${counts.hotspots} hotspots · ${inventoryCount()} items · ${inventoryPuzzleCount()} item puzzles · ${state.notebook.length} clues · ${chainDone}/${OBJECTIVES.length} chains`;
-    const startCounts = `${counts.scenes} scenes · ${counts.hotspots} usable hotspots · ${inventoryCount()} inventory items · ${inventoryPuzzleCount()} inventory puzzles · ${OBJECTIVES.length} chained case threads`;
+    const deductionDone = confirmedDeductionCount(state);
+    const deductionReady = readyDeductionCount(state);
+    this.el.contentMeter.textContent = `${counts.scenes} scenes · ${counts.hotspots} hotspots · ${inventoryCount()} items · ${inventoryPuzzleCount()} puzzles · ${state.notebook.length} clues · ${chainDone}/${OBJECTIVES.length} chains · ${deductionDone}/3 deductions${deductionReady ? ' · deduction ready' : ''}`;
+    const startCounts = `${counts.scenes} scenes · ${counts.hotspots} usable hotspots · ${inventoryCount()} inventory items · ${inventoryPuzzleCount()} inventory puzzles · ${OBJECTIVES.length} chained case threads · 3 deductions`;
     if (this.el.startCounts) this.el.startCounts.textContent = startCounts;
   }
 
@@ -161,6 +166,16 @@ export class GameUi {
     this.el.dialoguePortrait.innerHTML = portraitSvg(dialogue.npc);
     this.el.dialogueName.textContent = dialogue.name;
     this.el.dialogueLine.textContent = dialogue.line;
+    this.el.dialogueMemory.innerHTML = '';
+    const trust = document.createElement('span');
+    trust.className = 'trust-chip';
+    trust.textContent = npcTrustLine(dialogue.npc, state);
+    this.el.dialogueMemory.appendChild(trust);
+    for (const label of memoryLabelsFor(dialogue.npc, state.memory[dialogue.npc])) {
+      const chip = document.createElement('span');
+      chip.textContent = label;
+      this.el.dialogueMemory.appendChild(chip);
+    }
     this.el.dialogueChoices.innerHTML = '';
     for (const choice of dialogue.choices) {
       const button = document.createElement('button');
@@ -179,13 +194,30 @@ export class GameUi {
       <div><strong>${state.stats.hotspotsExamined}/${counts.hotspots}</strong><span>hotspots examined</span></div>
       <div><strong>${state.stats.inventoryUses}/${inventoryPuzzleCount()}</strong><span>inventory uses</span></div>
       <div><strong>${state.notebook.length}</strong><span>clues kept</span></div>
-      <div><strong>${state.stats.wrongSignals}</strong><span>failed signal tests</span></div>`;
+      <div><strong>${state.stats.wrongSignals}</strong><span>failed signal tests</span></div>
+      <div><strong>${confirmedDeductionCount(state)}/3</strong><span>deductions inked</span></div>`;
     this.el.notebookChains.innerHTML = '';
     for (const chain of chains) {
       const row = document.createElement('article');
       row.className = chain.done ? 'chain-row done' : 'chain-row';
       row.innerHTML = `<strong>${chain.chainNo}. ${escapeHtml(chain.chain)}</strong><p>${escapeHtml(chain.done ? chain.doneText : chain.text)}</p><span>${chain.done ? 'COMPLETE' : 'OPEN'}</span>`;
       this.el.notebookChains.appendChild(row);
+    }
+    this.el.notebookDeductions.innerHTML = '';
+    for (const deduction of deductionStates(state)) {
+      const card = document.createElement('article');
+      card.className = `deduction-card${deduction.done ? ' done' : deduction.ready ? ' ready' : ''}`;
+      const evidence = `${Math.min(deduction.found.length, deduction.needed)}/${deduction.needed} evidence`;
+      card.innerHTML = `<strong>${deduction.chainNo}. ${escapeHtml(deduction.title)}</strong><p>${escapeHtml(deduction.done ? deduction.conclusion : deduction.ready ? 'The evidence agrees. Confirm the deduction to ink it into the rain ledger.' : `Needs ${escapeHtml(deduction.evidenceLabel)}.`)}</p><span>${deduction.done ? 'INKED' : evidence}</span>`;
+      if (!deduction.done) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.disabled = !deduction.ready;
+        button.textContent = deduction.ready ? 'Confirm deduction' : 'Evidence incomplete';
+        button.addEventListener('click', () => this.onDeductionConfirm?.(deduction.id));
+        card.appendChild(button);
+      }
+      this.el.notebookDeductions.appendChild(card);
     }
     this.el.notebookClues.innerHTML = '';
     for (const clue of state.notebook.slice().reverse()) {
@@ -209,6 +241,7 @@ export class GameUi {
       <span>${state.stats.dialogueChoices} dialogue choices</span>
       <span>${scenesVisitedCount(state)} scenes crossed</span>
       <span>${state.stats.wrongSignals} failed signal tests</span>
+      <span>${confirmedDeductionCount(state)}/3 deductions inked</span>
       <span>${minutes} minute${minutes === 1 ? '' : 's'} in the rain</span>`;
   }
 

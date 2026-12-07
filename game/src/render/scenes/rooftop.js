@@ -197,6 +197,49 @@ function drawTarp(ctx, x, y) {
   for (let i = 0; i < 5; i += 1) roughLine(ctx, x + 20 + i * 26, y + 18, x + 34 + i * 24, y + 62, 'rgba(219,205,155,0.24)', 1.5, 1, 500 + i);
 }
 
+function drawDrainageSpout(ctx, x, y, time) {
+  fillRoundRect(ctx, x + 18, y + 20, 70, 38, 8, '#4c625d', '#172a29', 3);
+  ctx.fillStyle = '#263e3c';
+  ctx.fillRect(x + 68, y + 34, 54, 20);
+  ctx.strokeStyle = '#d94d43';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(x + 34, y + 29, 10, 0.2, Math.PI * 1.8);
+  ctx.stroke();
+  ctx.save();
+  ctx.globalAlpha = 0.48;
+  ctx.strokeStyle = '#b9ddd7';
+  ctx.lineWidth = 4;
+  const len = 28 + (time * 40) % 22;
+  ctx.beginPath();
+  ctx.moveTo(x + 114, y + 45);
+  ctx.lineTo(x + 128, y + 45 + len);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawPigeonNest(ctx, x, y) {
+  ctx.save();
+  ctx.strokeStyle = '#6c5a3d';
+  ctx.lineWidth = 3;
+  for (let i = 0; i < 11; i += 1) {
+    const a = i * 0.57;
+    ctx.beginPath();
+    ctx.moveTo(x + 36 + Math.cos(a) * 28, y + 38 + Math.sin(a) * 12);
+    ctx.lineTo(x + 36 + Math.cos(a + 0.7) * 32, y + 38 + Math.sin(a + 0.7) * 15);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#2a302b';
+  ctx.beginPath();
+  ctx.ellipse(x + 36, y + 38, 31, 15, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#c79b48';
+  ctx.beginPath();
+  ctx.arc(x + 58, y + 34, 2.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 export function paintRooftop(ctx, state, time) {
   const sky = ctx.createLinearGradient(0, 0, 0, 720);
   sky.addColorStop(0, '#061927');
@@ -227,6 +270,8 @@ export function paintRooftop(ctx, state, time) {
   drawPulley(ctx, 402, 124, state.flags.winchCranked);
   drawWetFloor(ctx, 600, { shadow: '#102c33', warm: '#dda44e' }, 142);
   drawTarp(ctx, 166, 500);
+  drawDrainageSpout(ctx, 30, 486, time);
+  drawPigeonNest(ctx, 1026, 432);
   drawWinch(ctx, 594, 382, state.flags.winchCranked);
   drawLantern(ctx, 714, 238, state, time);
 

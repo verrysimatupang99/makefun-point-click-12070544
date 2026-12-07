@@ -34,6 +34,11 @@ export const SCENES = {
         clue: { id: 'rain-over-roofline', chain: 'house', text: 'Ibu Tien measured the rain above the roofline mark; the whole house is listening to the water.' },
       },
       {
+        id: 'kwhMeter', label: 'token electricity meter', kind: 'object', x: 430, y: 210, w: 62, h: 118, walkX: 462,
+        look: 'The prepaid meter blinks 03.2 kWh. Behind its cracked cover is a thermal receipt: token bought at 01:17, when everyone claims to have been asleep.',
+        clue: { id: 'token-at-one-seventeen', chain: 'current', text: 'Someone bought an electricity token at 01:17 and hid the receipt behind the porch meter.' },
+      },
+      {
         id: 'wovenBench', label: 'woven bench', kind: 'object', x: 262, y: 458, w: 204, h: 102, walkX: 332,
         look: 'The rattan seat is still depressed in the middle. A mosquito coil has burned down beside a cup of tea nobody finished.',
         clue: { id: 'someone-waited', chain: 'house', text: 'Someone waited on the porch long enough for a full mosquito coil to burn away.' },
@@ -42,6 +47,11 @@ export const SCENES = {
         id: 'ibuTien', label: 'Ibu Tien', kind: 'character', character: 'tien', x: 356, y: 408, w: 112, h: 170, walkX: 320,
         when: (state) => !state.flags.endingReached,
         look: 'Ibu Tien holds the rent ledger inside her shawl. She has the alert stillness of a woman counting footsteps in the rain.',
+      },
+      {
+        id: 'frontGate', label: 'front gate', kind: 'object', x: 1176, y: 232, w: 78, h: 342, walkX: 1156,
+        look: 'The gate is padlocked from inside, but the chain is wet on the street side and nearly dry where it touches the latch. Someone opened it after the rain began, then closed it carefully.',
+        clue: { id: 'gate-opened-after-rain', chain: 'house', text: 'The front gate was opened after the rain began, then locked again from inside.' },
       },
       { id: 'frontDoor', label: 'front door', kind: 'exit', target: 'corridor', x: 594, y: 232, w: 150, h: 338, walkX: 642 },
       { id: 'kitchenArch', label: 'kitchen arch', kind: 'exit', target: 'kitchen', x: 8, y: 254, w: 112, h: 322, walkX: 88 },
@@ -74,6 +84,16 @@ export const SCENES = {
         id: 'utensilRack', label: 'utensil rack', kind: 'object', x: 750, y: 124, w: 238, h: 198, walkX: 835,
         look: 'Ladles and satay skewers tick against the wall. One long bamboo pole has been tucked horizontally through the rack, clean at both ends.',
         clue: { id: 'pole-in-rack', chain: 'signal', text: 'A bamboo laundry pole is hidden in plain sight among the kitchen utensils.' },
+      },
+      {
+        id: 'galonStand', label: 'galon water stand', kind: 'object', x: 148, y: 386, w: 102, h: 156, walkX: 218,
+        look: 'The blue galon sweats onto a folded newspaper. The topmost ring of cups is dry except one, washed recently and turned upside down too late to drip clean.',
+        clue: { id: 'one-cup-washed-late', chain: 'house', text: 'One kitchen cup was washed late and hurriedly, as if someone erased a small trace.' },
+      },
+      {
+        id: 'mortarPestle', label: 'cobek and ulekan', kind: 'object', x: 738, y: 378, w: 126, h: 84, walkX: 790,
+        look: 'The stone cobek holds turmeric gold and a pale crescent of coconut oil. Whoever ground the paste wiped the pestle but not the rim.',
+        clue: { id: 'oil-in-cobek', chain: 'paper-oil', text: 'Coconut oil was handled in the kitchen tonight; the cobek rim still carries a pale crescent of it.' },
       },
       {
         id: 'icebox', label: 'old icebox', kind: 'object', x: 952, y: 252, w: 154, h: 306, walkX: 990,
@@ -109,6 +129,11 @@ export const SCENES = {
         clue: { id: 'empty-fuse-cradle', chain: 'current', text: 'The corridor fuse box is missing the ceramic fuse that feeds Room 13’s desk and the roof light.' },
       },
       {
+        id: 'electricMeter', label: 'scratchy kWh meter', kind: 'object', x: 260, y: 236, w: 44, h: 104, walkX: 292,
+        look: 'The meter wheel ticks once, hesitates, then ticks again. Fresh screwdriver arcs scar the seal; someone wanted the roof circuit to look accidentally dead.',
+        clue: { id: 'meter-seal-scratched', chain: 'current', text: 'The upstairs electricity meter seal was opened recently with a small screwdriver.' },
+      },
+      {
         id: 'noticeBoard', label: 'notice board', kind: 'object', x: 314, y: 204, w: 188, h: 174, walkX: 405,
         look: 'Laundry rotation, room rules, a surveyor’s card. Four empty pinholes make a small constellation beside the word ROOF.',
         clue: { id: 'surveyor-card', chain: 'house', text: 'The surveyor’s card on the notice board is newer than the house rules around it.' },
@@ -122,6 +147,11 @@ export const SCENES = {
         id: 'slipperRack', label: 'slipper rack', kind: 'object', x: 748, y: 502, w: 176, h: 90, walkX: 822,
         look: 'Aksa’s outdoor sandals are gone. His formal shoes remain polished, side by side, too clean for the weather outside.',
         clue: { id: 'aksa-sandals-gone', chain: 'house', text: 'Aksa left in outdoor sandals but without his formal shoes; he meant to come back.' },
+      },
+      {
+        id: 'wetFootprints', label: 'wet footprints', kind: 'object', x: 520, y: 548, w: 220, h: 60, walkX: 626,
+        look: 'Sandal prints cross from the back stairs toward Room 13, stop at the threshold, then turn toward the roof door. The returning steps are lighter, as if someone carried less weight.',
+        clue: { id: 'footprints-turn-roofward', chain: 'roof', text: 'Wet sandal prints lead from Room 13 toward the roof stair, not toward the front door.' },
       },
       {
         id: 'tubeLight', label: 'flickering tube light', kind: 'object', x: 500, y: 82, w: 264, h: 76, walkX: 620,
@@ -182,6 +212,16 @@ export const SCENES = {
         clue: { id: 'voice-before-light', chain: 'signal', text: 'Aksa’s radio sketch says VOICE BEFORE LIGHT—the cassette must be heard before the roof signal can make sense.' },
       },
       {
+        id: 'batikShirt', label: 'batik shirt', kind: 'object', x: 922, y: 222, w: 58, h: 128, walkX: 944,
+        look: 'A brown-and-indigo batik shirt hangs too neatly for a boy who left in a hurry. Its sleeve is damp only at the cuff, the exact height of the window latch.',
+        clue: { id: 'batik-cuff-damp', chain: 'signal', text: 'Aksa’s batik cuff is damp at window-latch height; he leaned out toward the cart light repeatedly.' },
+      },
+      {
+        id: 'rentReceiptTin', label: 'receipt tin', kind: 'object', x: 654, y: 510, w: 118, h: 66, walkX: 704,
+        look: 'A biscuit tin of rent receipts sits open under the desk. The newest copies are not receipts at all, but careful duplicates of the buyer’s survey instructions.',
+        clue: { id: 'copied-survey-instructions', chain: 'house', text: 'Aksa copied the buyer’s survey instructions and hid the copies in his receipt tin.' },
+      },
+      {
         id: 'ceilingLeak', label: 'ceiling leak', kind: 'object', x: 364, y: 96, w: 184, h: 168, walkX: 445,
         look: 'The stain overhead has grown a dark shoreline. Every seventh drop misses the bucket and lands closer to the loose tile.',
       },
@@ -236,6 +276,16 @@ export const SCENES = {
         clue: { id: 'pole-behind-crates', chain: 'signal', text: 'A bamboo pole is stashed behind the tea crates.' },
       },
       {
+        id: 'clayFootprints', label: 'pale clay footprints', kind: 'object', x: 608, y: 574, w: 210, h: 52, walkX: 678,
+        look: 'Pale clay prints cross the dark cement in both directions. One set is deep and hurried; the other pauses exactly where the cart lamp throws its brightest square.',
+        clue: { id: 'clay-crossing-lamp', chain: 'paper-oil', text: 'Pale clay footprints cross the alley twice and pause in the cart lamp’s brightest patch.' },
+      },
+      {
+        id: 'backGate', label: 'back gate', kind: 'object', x: 1200, y: 224, w: 66, h: 354, walkX: 1168,
+        look: 'The alley gate is chained but not locked. A fresh notch in the paint lines up with a motorbike mirror, narrow enough for one rider who knew the turn well.',
+        clue: { id: 'backgate-bike-notch', chain: 'paper-oil', text: 'The back gate paint is freshly notched at motorbike-mirror height.' },
+      },
+      {
         id: 'damasAlley', label: 'Damas', kind: 'character', character: 'damas', x: 1004, y: 414, w: 96, h: 170, walkX: 976,
         when: (state) => state.flags.tapeHeard || state.flags.cartOiled,
         look: 'Damas stands between you and the cart with the guilty diligence of a man guarding a secret he no longer likes.',
@@ -284,6 +334,15 @@ export const SCENES = {
         id: 'supplyTarp', label: 'supply tarp', kind: 'object', x: 166, y: 500, w: 174, h: 82, walkX: 260,
         look: 'Under the tarp: rope ends, dry cloth, a thermos cap, and the clean rectangular absence of something lantern-sized.',
         clue: { id: 'lantern-was-hidden', chain: 'roof', text: 'A lantern-sized shape was hidden beneath the roof tarp until very recently.' },
+      },
+      {
+        id: 'drainageSpout', label: 'drainage spout', kind: 'object', x: 30, y: 486, w: 112, h: 98, walkX: 116,
+        look: 'The spout gulps roof water in a steady two-one rhythm. Someone has tied a red thread around its bracket, then cut the thread flush.',
+        clue: { id: 'thread-cut-at-spout', chain: 'signal', text: 'A second piece of red thread was tied to the roof drainage spout and cut flush.' },
+      },
+      {
+        id: 'pigeonNest', label: 'pigeon nest', kind: 'object', x: 1026, y: 432, w: 78, h: 92, walkX: 1010,
+        look: 'The pigeons have abandoned the stairwell ledge for the night. Their nest holds wire twists, one brass shaving, and no eggs—only the warm hollow of recent bodies.',
       },
       {
         id: 'ningrumRooftop', label: 'Ningrum', kind: 'character', character: 'ningrum', x: 846, y: 408, w: 108, h: 170, walkX: 830,

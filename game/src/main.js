@@ -1,11 +1,13 @@
 import { itemDisplayName } from './content/items.js';
 import { hotspotsFor, SCENES } from './content/scenes.js';
+import { drawHotspotAffordances, drawSelectedItemCursor } from './render/feedback.js';
 import { drawHotspotHalo, drawHotspotTag } from './render/paint.js';
 import { drawLaras, drawNpc } from './render/people.js';
 import { paintScene, paintWeather } from './render/scenes/index.js';
 import { KostAudio } from './systems/audio.js';
+import { confirmDeduction } from './systems/deductions.js';
 import { chooseDialogue, closeDialogue, openDialogue } from './systems/dialogue.js';
-import { cycleSignalPanel, interactHotspot, testSignalSequence, useItemOnHotspot } from './systems/interactions.js';
+import { cycleSignalPanel, interactHotspot, isInventoryPuzzleTarget, testSignalSequence, useItemOnHotspot } from './systems/interactions.js';
 import { GameUi } from './ui/hud.js';
 import {
   clamp,
@@ -40,10 +42,12 @@ const elements = {
   dialoguePortrait: document.querySelector('#dialogue-portrait'),
   dialogueName: document.querySelector('#dialogue-name'),
   dialogueLine: document.querySelector('#dialogue-line'),
+  dialogueMemory: document.querySelector('#dialogue-memory'),
   dialogueChoices: document.querySelector('#dialogue-choices'),
   notebook: document.querySelector('#notebook'),
   notebookStats: document.querySelector('#notebook-stats'),
   notebookChains: document.querySelector('#notebook-chains'),
+  notebookDeductions: document.querySelector('#notebook-deductions'),
   notebookClues: document.querySelector('#notebook-clues'),
   notebookButton: document.querySelector('#notebook-button'),
   notebookClose: document.querySelector('#notebook-close'),
@@ -492,6 +496,9 @@ function drawWorld(time) {
 
   drawLaras(ctx, state.player, scene.floorY, time, playerGesture);
   drawSpeechBubble();
+  drawHotspotAffordances(ctx, state, hotspotList(), time, (hotspot) => Boolean(
+    state.selectedItem && isInventoryPuzzleTarget(state.selectedItem, hotspot.id),
+  ));
 
   const reveal = state.revealHotspots;
   if (reveal) {
@@ -514,6 +521,7 @@ function drawWorld(time) {
   drawActionCues(time);
   drawParticles();
   paintWeather(ctx, state, time);
+  if (state.started && mouse.inside && !ui.signalOpen) drawSelectedItemCursor(ctx, state.selectedItem, mouse.x, mouse.y);
 
   if (sceneFade > 0) {
     ctx.save();
@@ -532,6 +540,7 @@ function renderUiIfNeeded() {
     flags: state.flags,
     notebook: state.notebook,
     memory: state.memory,
+    deductions: state.deductions,
     stats: state.stats,
     message: state.message,
     dialogue: state.dialogue,
@@ -652,6 +661,11 @@ window.addEventListener('keyup', (event) => {
 });
 
 ui.onInventorySelect = selectInventoryItem;
+ui.onDeductionConfirm = (deductionId) => {
+  confirmDeduction(state, deductionId, hooks);
+  saveGame(state);
+  markDirty();
+};
 ui.onDialogueChoice = (choiceId) => {
   chooseDialogue(state, choiceId, hooks);
   saveGame(state);
@@ -707,6 +721,12 @@ window.kostGame = {
   useItem: useItemOnHotspotById,
   chooseDialogue: (choiceId) => {
     const result = chooseDialogue(state, choiceId, hooks);
+    saveGame(state);
+    markDirty();
+    return result;
+  },
+  confirmDeduction: (deductionId) => {
+    const result = confirmDeduction(state, deductionId, hooks);
     saveGame(state);
     markDirty();
     return result;

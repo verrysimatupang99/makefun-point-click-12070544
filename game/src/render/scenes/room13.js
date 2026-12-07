@@ -126,6 +126,41 @@ function drawTile(ctx, x, y, glint, open) {
   ctx.restore();
 }
 
+function drawBatikShirt(ctx, x, y) {
+  ctx.strokeStyle = '#b7ad8f';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x + 29, y - 8);
+  ctx.quadraticCurveTo(x + 34, y + 2, x + 28, y + 12);
+  ctx.stroke();
+  polygon(ctx, [[x + 8, y + 18], [x + 50, y + 18], [x + 58, y + 48], [x + 48, y + 54], [x + 46, y + 112], [x + 10, y + 112], [x + 8, y + 54], [x, y + 48]], '#58476c', '#201b2c', 1.5);
+  ctx.strokeStyle = '#c39a52';
+  ctx.lineWidth = 1.2;
+  for (let i = 0; i < 5; i += 1) {
+    ctx.beginPath();
+    ctx.arc(x + 18 + (i % 2) * 18, y + 34 + i * 15, 6, 0, Math.PI * 1.6);
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(167,210,204,0.28)';
+  ctx.fillRect(x + 45, y + 48, 7, 34);
+}
+
+function drawReceiptTin(ctx, x, y) {
+  fillRoundRect(ctx, x, y + 18, 118, 48, 7, '#7a4e39', '#241814', 2);
+  fillRoundRect(ctx, x + 8, y, 102, 28, 8, '#a36a45', '#2d1c15', 2);
+  ctx.fillStyle = '#e2d0a4';
+  for (let i = 0; i < 4; i += 1) {
+    ctx.save();
+    ctx.translate(x + 18 + i * 21, y + 24 - i * 2);
+    ctx.rotate((i - 1.5) * 0.06);
+    ctx.fillRect(0, 0, 34, 22);
+    ctx.restore();
+  }
+  ctx.fillStyle = '#5b2e28';
+  ctx.font = '700 9px system-ui, sans-serif';
+  ctx.fillText('COPY — SURVEY', x + 20, y + 50);
+}
+
 export function paintRoom13(ctx, state, time) {
   const sky = ctx.createLinearGradient(0, 0, 0, 720);
   sky.addColorStop(0, '#071c22');
@@ -153,6 +188,8 @@ export function paintRoom13(ctx, state, time) {
   drawDesk(ctx, 670, 274);
   drawTapeDeck(ctx, 724, 382, state.flags.powerRestored, state.flags.tapeHeard);
   drawWardrobe(ctx, 986, 188, state.flags.mirrorTaken, time);
+  drawBatikShirt(ctx, 922, 222);
+  drawReceiptTin(ctx, 654, 510);
   drawTile(ctx, 474, 552, state.flags.tileGlint, state.flags.cassetteFound);
 
   ctx.fillStyle = '#1a2b2a';

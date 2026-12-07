@@ -105,6 +105,41 @@ function drawCalendar(ctx, x, y) {
   ctx.stroke();
 }
 
+function drawElectricMeter(ctx, x, y, time) {
+  fillRoundRect(ctx, x, y, 44, 104, 4, '#6f786f', '#182825', 2);
+  fillRoundRect(ctx, x + 7, y + 10, 30, 27, 3, '#172522', '#0b1514', 1.5);
+  ctx.fillStyle = '#a9e1c2';
+  ctx.font = '700 9px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('13', x + 22, y + 28);
+  ctx.strokeStyle = '#b98c46';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(x + 22, y + 62, 11 + Math.sin(time * 3) * 1.5, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = '#d9cba2';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 4; i += 1) {
+    ctx.beginPath();
+    ctx.moveTo(x + 9 + i * 7, y + 88);
+    ctx.lineTo(x + 15 + i * 7, y + 82);
+    ctx.stroke();
+  }
+}
+
+function drawWetFootprints(ctx) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(177,205,188,0.18)';
+  for (let i = 0; i < 7; i += 1) {
+    const x = 532 + i * 28;
+    const y = 570 + (i % 2) * 13;
+    ctx.beginPath();
+    ctx.ellipse(x, y, 10, 4.5, i % 2 ? 0.24 : -0.18, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 export function paintCorridor(ctx, state, time) {
   const sky = ctx.createLinearGradient(0, 0, 0, 720);
   sky.addColorStop(0, '#061a21');
@@ -126,6 +161,7 @@ export function paintCorridor(ctx, state, time) {
   ctx.fillText('KITCHEN', 46, 534);
 
   drawFuseBox(ctx, 124, 232, state.flags.powerRestored);
+  drawElectricMeter(ctx, 260, 236, time);
   drawNoticeBoard(ctx, 314, 204);
   drawLaundry(ctx, 424, 122, !state.flags.wireTaken);
   drawTubeLight(ctx, 500, 82, state.flags.powerRestored, time);
@@ -144,6 +180,7 @@ export function paintCorridor(ctx, state, time) {
   ctx.fillRect(84, 558, 1110, 36);
   paintTexture(ctx, 84, 558, 1110, 36, 121, '#ffffff', 0.028, 55);
   drawNumberedSlippers(ctx, 750, 536);
+  drawWetFootprints(ctx);
   drawPuddle(ctx, 986, 624, 230, '#133437', '#d9ad62');
 
   ctx.save();

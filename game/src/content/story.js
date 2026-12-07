@@ -74,3 +74,14 @@ export const FAILURE_COPY = {
 export function objectiveById(id) {
   return OBJECTIVES.find((objective) => objective.id === id) ?? null;
 }
+
+export function endingCopyFor(state) {
+  const deductions = Object.values(state.deductions ?? {}).filter(Boolean).length;
+  if (deductions >= 3) {
+    return `${ENDING_COPY} Your rain ledger holds the route, the paper erasure, and the heartbeat proof; by sunrise the tenants are not only awake, they are impossible to misdescribe.`;
+  }
+  if (deductions > 0) {
+    return `${ENDING_COPY} The deductions you inked into the rain ledger give the tenants more than noise: they give them a shape for the truth.`;
+  }
+  return ENDING_COPY;
+}

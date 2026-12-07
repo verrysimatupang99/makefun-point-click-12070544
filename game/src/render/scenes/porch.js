@@ -100,6 +100,53 @@ function drawBench(ctx, x, y) {
   ctx.stroke();
 }
 
+function drawKwhMeter(ctx, x, y) {
+  fillRoundRect(ctx, x, y, 62, 118, 5, '#6f7a70', '#1a2926', 3);
+  fillRoundRect(ctx, x + 9, y + 13, 44, 30, 3, '#182724', '#0c1716', 2);
+  ctx.fillStyle = '#a9e1c2';
+  ctx.font = '700 13px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('03.2', x + 31, y + 34);
+  ctx.strokeStyle = '#2f403a';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 3; i += 1) {
+    ctx.beginPath();
+    ctx.moveTo(x + 12, y + 58 + i * 14);
+    ctx.lineTo(x + 50, y + 58 + i * 14);
+    ctx.stroke();
+  }
+  drawPaper(ctx, x + 15, y + 82, 34, 28, 0.08, '#d8c99f');
+}
+
+function drawFrontGate(ctx, x, y) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(4,15,17,0.42)';
+  ctx.fillRect(x, y, 78, 342);
+  ctx.strokeStyle = '#314943';
+  ctx.lineWidth = 5;
+  for (let i = 0; i < 4; i += 1) {
+    ctx.beginPath();
+    ctx.moveTo(x + 12 + i * 18, y + 8);
+    ctx.lineTo(x + 12 + i * 18, y + 334);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = '#60776b';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(x + 2, y + 96);
+  ctx.lineTo(x + 76, y + 88);
+  ctx.moveTo(x + 2, y + 206);
+  ctx.lineTo(x + 76, y + 198);
+  ctx.stroke();
+  ctx.strokeStyle = '#a78042';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(x + 38, y + 185, 16, 0.2, Math.PI * 1.7);
+  ctx.stroke();
+  fillRoundRect(ctx, x + 27, y + 184, 25, 32, 4, '#b4863e', '#352319', 2);
+  ctx.restore();
+}
+
 export function paintPorch(ctx, state, time) {
   const sky = ctx.createLinearGradient(0, 0, 0, 720);
   sky.addColorStop(0, '#04171e');
@@ -136,6 +183,7 @@ export function paintPorch(ctx, state, time) {
   drawWindow(ctx, 790, 238, 112, 108, false, false);
   drawDoor(ctx, 594, 232, 150, 338, '#55362d', true, '');
   drawPaper(ctx, 500, 226, 92, 140, -0.035, '#d9c69d');
+  drawKwhMeter(ctx, 430, 210);
   ctx.fillStyle = '#5a2d25';
   ctx.font = '700 12px Georgia, serif';
   ctx.textAlign = 'center';
@@ -157,6 +205,7 @@ export function paintPorch(ctx, state, time) {
   drawBench(ctx, 262, 458);
   drawMotorbike(ctx, 742, 418);
   drawJasmine(ctx, 1006, 398, !state.flags.threadTaken);
+  drawFrontGate(ctx, 1176, 232);
 
   ctx.fillStyle = '#101b1b';
   fillRoundRect(ctx, 48, 548, 206, 54, 8, '#101b1b', '#071112', 2);

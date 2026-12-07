@@ -149,6 +149,48 @@ function drawBrazier(ctx, x, y, time) {
   drawSteam(ctx, x + 55, y + 10, time, 'rgba(219,171,97,0.16)');
 }
 
+function drawGalonStand(ctx, x, y) {
+  fillRoundRect(ctx, x + 14, y + 84, 72, 62, 4, '#513a2b', '#211713', 2);
+  const water = ctx.createLinearGradient(x, y, x + 82, y + 92);
+  water.addColorStop(0, '#6fb3c4');
+  water.addColorStop(0.6, '#3d788e');
+  water.addColorStop(1, '#245069');
+  fillRoundRect(ctx, x + 6, y, 82, 94, 20, water, '#173844', 3);
+  ctx.fillStyle = 'rgba(229,247,241,0.28)';
+  ctx.fillRect(x + 20, y + 12, 13, 66);
+  fillRoundRect(ctx, x + 34, y + 91, 26, 18, 3, '#d8c793', '#4d3926', 1.5);
+  ctx.fillStyle = '#d5d0bd';
+  for (let i = 0; i < 3; i += 1) ctx.fillRect(x + 22 + i * 18, y + 124, 12, 16);
+}
+
+function drawMortarPestle(ctx, x, y) {
+  ctx.fillStyle = 'rgba(0,0,0,0.2)';
+  ctx.beginPath();
+  ctx.ellipse(x + 58, y + 68, 60, 13, 0, 0, Math.PI * 2);
+  ctx.fill();
+  polygon(ctx, [[x + 10, y + 32], [x + 102, y + 32], [x + 88, y + 72], [x + 24, y + 72]], '#4c5249', '#202724', 2);
+  ctx.fillStyle = '#2b302c';
+  ctx.beginPath();
+  ctx.ellipse(x + 56, y + 34, 46, 15, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#d39b35';
+  ctx.beginPath();
+  ctx.ellipse(x + 52, y + 33, 24, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#d7c46f';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(x + 50, y + 32, 31, 0.15, Math.PI * 0.7);
+  ctx.stroke();
+  ctx.strokeStyle = '#666d62';
+  ctx.lineWidth = 11;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x + 76, y + 18);
+  ctx.lineTo(x + 111, y - 8);
+  ctx.stroke();
+}
+
 export function paintKitchen(ctx, state, time) {
   const sky = ctx.createLinearGradient(0, 0, 0, 720);
   sky.addColorStop(0, '#071f20');
@@ -176,6 +218,8 @@ export function paintKitchen(ctx, state, time) {
   drawCabinet(ctx, 132, 132, !state.flags.fuseTaken);
   drawUtensils(ctx, 750, 124, !state.flags.bambooTaken);
   drawIcebox(ctx, 952, 252, !state.flags.oilTaken);
+  drawGalonStand(ctx, 148, 386);
+  drawMortarPestle(ctx, 738, 378);
 
   drawWetFloor(ctx, 592, { shadow: '#16312f', warm: '#e0a44d' }, 44);
   ctx.fillStyle = '#253b34';

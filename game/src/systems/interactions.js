@@ -1,5 +1,5 @@
 import { itemDisplayName, itemFullName } from '../content/items.js';
-import { ENDING_COPY, FAILURE_COPY, SIGNAL_CLUE_TEXT, SIGNAL_SEQUENCE } from '../content/story.js';
+import { endingCopyFor, FAILURE_COPY, SIGNAL_CLUE_TEXT, SIGNAL_SEQUENCE } from '../content/story.js';
 import {
   addItem,
   addNotebookClue,
@@ -27,6 +27,10 @@ export const INVENTORY_PUZZLES = [
 
 export function inventoryPuzzleCount() {
   return INVENTORY_PUZZLES.length;
+}
+
+export function isInventoryPuzzleTarget(itemId, hotspotId) {
+  return INVENTORY_PUZZLES.some(([item, target]) => item === itemId && target === hotspotId);
 }
 
 function center(hotspot) {
@@ -247,7 +251,7 @@ function consumeUse(state, itemId, hotspotId) {
 
 export function useItemOnHotspot(state, itemId, hotspot, hooks) {
   state.stats.clicks += 1;
-  const valid = INVENTORY_PUZZLES.some(([item, target]) => item === itemId && target === hotspot.id);
+  const valid = isInventoryPuzzleTarget(itemId, hotspot.id);
   if (!valid) {
     rejectUse(state, itemId, hotspot, hooks);
     state.selectedItem = null;
@@ -432,9 +436,9 @@ export function testSignalSequence(state, hooks) {
   state.flags.endingReached = true;
   state.ended = true;
   state.stats.endedAt = Date.now();
-  state.endingCopy = ENDING_COPY;
+  state.endingCopy = endingCopyFor(state);
   hooks.effect?.('ending', 775, 300, '#ffd985');
   hooks.sound?.('ending');
-  hooks.completeEnding?.(ENDING_COPY);
+  hooks.completeEnding?.(state.endingCopy);
   return true;
 }

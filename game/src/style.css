@@ -332,6 +332,35 @@ kbd {
   line-height: 1.28;
 }
 
+#dialogue-memory {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 17px;
+  margin-top: 5px;
+}
+
+#dialogue-memory span {
+  max-width: 210px;
+  overflow: hidden;
+  padding: 2px 6px;
+  border: 1px solid rgba(156, 229, 197, 0.24);
+  border-radius: 999px;
+  background: rgba(9, 31, 30, 0.72);
+  color: #a9d9c5;
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: 0.06em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+#dialogue-memory span.trust-chip {
+  border-color: rgba(255, 217, 135, 0.38);
+  color: #ffd985;
+}
+
 #dialogue-choices {
   display: flex;
   flex-wrap: wrap;
@@ -355,7 +384,7 @@ kbd {
   z-index: 14;
   left: 50%;
   bottom: 10px;
-  width: 824px;
+  width: 1054px;
   height: 102px;
   padding: 7px 10px 5px;
   transform: translateX(-50%);
@@ -383,15 +412,15 @@ kbd {
 
 #inventory {
   display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  gap: 5px;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
   height: 61px;
 }
 
 .inventory-slot {
   position: relative;
   display: grid;
-  grid-template-rows: 31px 16px;
+  grid-template-rows: 30px 16px;
   place-items: center;
   min-width: 0;
   padding: 2px 3px 4px;
@@ -430,13 +459,13 @@ kbd {
 .inventory-slot .empty-mark {
   display: grid;
   place-items: center;
-  width: 31px;
-  height: 31px;
+  width: 29px;
+  height: 29px;
 }
 
 .inventory-slot svg {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   display: block;
 }
 
@@ -521,7 +550,7 @@ kbd {
 
 #notebook-stats {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 5px;
 }
 
@@ -571,6 +600,43 @@ kbd {
   letter-spacing: 0.12em;
 }
 
+
+.deduction-card {
+  position: relative;
+  margin-bottom: 7px;
+  padding: 8px 86px 9px 10px;
+  border: 1px solid rgba(156, 229, 197, 0.18);
+  border-left: 3px solid #657e76;
+  background: rgba(14, 39, 38, 0.72);
+}
+.deduction-card.ready { border-left-color: #ffd985; box-shadow: inset 0 0 18px rgba(255, 217, 133, 0.05); }
+.deduction-card.done { border-left-color: #79c99e; }
+.deduction-card strong { color: #ffe0a0; font-size: 11px; text-transform: uppercase; }
+.deduction-card p { margin: 3px 0 6px; color: #d5e1cf; font-size: 10.5px; line-height: 1.3; }
+.deduction-card span {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  color: #9ce5c5;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.deduction-card button {
+  border: 1px solid rgba(255, 217, 135, 0.42);
+  border-radius: 3px;
+  background: rgba(56, 48, 25, 0.82);
+  color: #ffe1a0;
+  padding: 4px 7px;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.deduction-card button:disabled { opacity: 0.48; cursor: default; }
+
 #notebook-clues {
   margin: 0;
   padding-left: 22px;
@@ -602,6 +668,13 @@ kbd {
     radial-gradient(circle at 50% 32%, rgba(218, 151, 65, 0.11), transparent 34%),
     rgba(3, 15, 17, 0.76);
   backdrop-filter: blur(2px);
+}
+
+#signal-panel {
+  background:
+    radial-gradient(circle at 50% 32%, rgba(218, 74, 54, 0.1), transparent 28%),
+    linear-gradient(90deg, rgba(3, 15, 17, 0.78), rgba(3, 15, 17, 0.46), rgba(3, 15, 17, 0.78));
+  backdrop-filter: none;
 }
 
 .start-card,
@@ -706,7 +779,14 @@ kbd {
 
 #signal-panel { z-index: 34; }
 
-.signal-card { width: 500px; text-align: center; }
+.signal-card {
+  width: 548px;
+  padding: 24px 30px;
+  text-align: center;
+  background:
+    linear-gradient(145deg, rgba(10, 34, 34, 0.98), rgba(23, 57, 49, 0.96)),
+    repeating-linear-gradient(90deg, transparent 0 22px, rgba(255, 224, 160, 0.03) 22px 23px);
+}
 .signal-card h2 {
   margin: 3px 0 5px;
   color: #ffe1a0;
@@ -758,6 +838,12 @@ kbd {
 }
 
 .signal-readout strong { color: #ffd985; }
+.signal-readout em {
+  color: #9ce5c5;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 900;
+}
 .signal-actions { display: flex; justify-content: center; gap: 10px; margin-top: 15px; }
 
 @media (max-aspect-ratio: 16/9) {

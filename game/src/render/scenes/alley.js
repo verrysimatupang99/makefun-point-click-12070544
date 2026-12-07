@@ -451,6 +451,45 @@ function drawFloorReflections(ctx) {
   ctx.restore();
 }
 
+function drawBackGate(ctx, x, y) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(3,13,15,0.5)';
+  ctx.fillRect(x, y, 66, 354);
+  ctx.strokeStyle = '#334b44';
+  ctx.lineWidth = 5;
+  for (let i = 0; i < 3; i += 1) {
+    ctx.beginPath();
+    ctx.moveTo(x + 12 + i * 20, y + 8);
+    ctx.lineTo(x + 12 + i * 20, y + 344);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = '#a78042';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(x + 32, y + 180, 17, 0.1, Math.PI * 1.75);
+  ctx.stroke();
+  ctx.strokeStyle = '#d6b36a';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x + 54, y + 112);
+  ctx.lineTo(x + 62, y + 126);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawClayFootprints(ctx) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(203,177,129,0.24)';
+  for (let i = 0; i < 8; i += 1) {
+    const x = 620 + i * 23;
+    const y = 591 + (i % 2) * 13;
+    ctx.beginPath();
+    ctx.ellipse(x, y, 9, 4, i % 2 ? 0.18 : -0.22, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 export function paintAlley(ctx, state, time) {
   const sky = ctx.createLinearGradient(0, 0, 0, 720);
   sky.addColorStop(0, '#03141c');
@@ -480,6 +519,8 @@ export function paintAlley(ctx, state, time) {
   drawWetFloor(ctx, 608, { shadow: '#102828', warm: '#cc833e' }, 113);
   drawFloorReflections(ctx);
   drawCrates(ctx, 272, 452, !state.flags.bambooTaken);
+  drawClayFootprints(ctx);
+  drawBackGate(ctx, 1200, 224);
   drawCart(ctx, 730, 380, state, time);
   drawCat(ctx, 516, 540, time);
   drawPuddle(ctx, 410, 632, 210, '#123234', '#cc833e');

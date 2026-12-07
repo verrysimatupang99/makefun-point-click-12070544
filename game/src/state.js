@@ -27,6 +27,7 @@ export function freshState() {
       ningrum: { choices: [], facts: [] },
     },
     notebook: [...OPENING_CLUES],
+    deductions: {},
     examined: {},
     itemUses: {},
     sceneVisits: { porch: 1 },
@@ -36,6 +37,7 @@ export function freshState() {
       objectInteractions: 0,
       inventoryUses: 0,
       dialogueChoices: 0,
+      deductionsConfirmed: 0,
       hotspotsExamined: 0,
       wrongSignals: 0,
       scenesEntered: 1,
@@ -61,6 +63,8 @@ export function clamp(value, min, max) {
 
 export function normalizeState(state) {
   if (!SCENES[state.scene]) state.scene = 'porch';
+  if (!state.deductions) state.deductions = {};
+  if (!Number.isFinite(state.stats?.deductionsConfirmed)) state.stats.deductionsConfirmed = Object.values(state.deductions).filter(Boolean).length;
   state.player.targetX = clamp(state.player.targetX ?? state.player.x, 42, 1238);
   state.player.x = clamp(state.player.x ?? state.player.targetX, 42, 1238);
   state.player.facing = state.player.facing === -1 ? -1 : 1;
