@@ -16,7 +16,7 @@ export async function launchBrowser(width = 1280, height = 720) {
     '--hide-scrollbars',
     `--remote-debugging-port=${PORT}`,
     `--window-size=${width},${height}`,
-    '--user-data-dir=/tmp/kost-cdp-profile',
+    `--user-data-dir=/tmp/kost-cdp-profile-${process.pid}`,
     'about:blank',
   ], { stdio: ['ignore', 'ignore', 'pipe'] });
   chrome.stderr.on('data', () => {});

@@ -66,13 +66,12 @@ await withBrowser(async (cdp) => {
   await click(cdp, 'stairsDown', 340);
   await click(cdp, 'rearDoor', 340);
   await assertScene(cdp, 'alley');
-  await use(cdp, 'coconutOil', 'wedangCart', 90);
+  await click(cdp, 'chalkWall', 560);
+  await click(cdp, 'crateStack', 4200);
+  await click(cdp, 'damasAlley', 140);
+  await use(cdp, 'coconutOil', 'wedangCart', 720);
   await hover(cdp, 874, 468);
-  await click(cdp, 'damasAlley', 130);
-  await cdp.evaluate('window.kostGame.reveal(true)');
-  await sleep(100);
   await shot(cdp, '1-cover.jpg');
-  await cdp.evaluate('window.kostGame.reveal(false)');
 
   await choose(cdp, 'askCrank');
   await choose(cdp, 'giveRoofKey');

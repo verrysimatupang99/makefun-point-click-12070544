@@ -49,7 +49,6 @@ const elements = {
   notebookClose: document.querySelector('#notebook-close'),
   soundButton: document.querySelector('#sound-button'),
   restartButton: document.querySelector('#restart-button'),
-  hotspotCaption: document.querySelector('#hotspot-caption'),
   toast: document.querySelector('#toast'),
   cursorLabel: document.querySelector('#cursor-label'),
   actionBadge: document.querySelector('#action-badge'),
@@ -71,6 +70,9 @@ let sceneFade = 0;
 let uiKey = '';
 const particles = [];
 const ripples = [];
+const actionLinks = [];
+let hotspotFocus = null;
+let playerGesture = null;
 const audio = new KostAudio();
 const ui = new GameUi(elements);
 
@@ -133,6 +135,31 @@ function ripple(x, y, color = '#ffd985') {
   ripples.push({ x, y, age: 0, life: 0.48, color });
 }
 
+function triggerActionCue(hotspot, itemId = null) {
+  const centerX = hotspot.x + hotspot.w / 2;
+  const centerY = hotspot.y + hotspot.h / 2;
+  const floorY = SCENES[state.scene]?.floorY ?? 585;
+  const handX = state.player.x + (centerX >= state.player.x ? 25 : -25);
+  const handY = floorY - 86;
+  hotspotFocus = { hotspot, age: 0, life: itemId ? 1.62 : 0.82, itemId };
+  playerGesture = { x: centerX, y: centerY, itemId, age: 0, life: itemId ? 1.28 : 0.58 };
+  if (itemId) {
+    actionLinks.push({
+      x1: handX,
+      y1: handY,
+      x2: centerX,
+      y2: centerY,
+      age: 0,
+      life: 1.58,
+      itemId,
+      hotspotId: hotspot.id,
+      hotspotLabel: hotspot.label,
+      color: itemId === 'coconutOil' ? '#ffe08d' : '#a6efd1',
+    });
+    if (actionLinks.length > 5) actionLinks.shift();
+  }
+}
+
 function markDirty() {
   uiKey = '';
 }
@@ -178,6 +205,7 @@ function activateHotspot(hotspot) {
   state.player.facing = state.player.targetX >= state.player.x ? 1 : -1;
   state.player.walking = true;
   ripple(hotspot.x + hotspot.w / 2, hotspot.y + hotspot.h / 2, itemId ? '#9ce5c5' : '#ffd985');
+  triggerActionCue(hotspot, itemId);
   if (itemId) {
     useItemOnHotspot(state, itemId, hotspot, hooks);
   } else if (hotspot.kind === 'exit') {
@@ -300,6 +328,18 @@ function updateParticles(dt) {
     ripples[i].age += dt;
     if (ripples[i].age >= ripples[i].life) ripples.splice(i, 1);
   }
+  for (let i = actionLinks.length - 1; i >= 0; i -= 1) {
+    actionLinks[i].age += dt;
+    if (actionLinks[i].age >= actionLinks[i].life) actionLinks.splice(i, 1);
+  }
+  if (hotspotFocus) {
+    hotspotFocus.age += dt;
+    if (hotspotFocus.age >= hotspotFocus.life) hotspotFocus = null;
+  }
+  if (playerGesture) {
+    playerGesture.age += dt;
+    if (playerGesture.age >= playerGesture.life) playerGesture = null;
+  }
 }
 
 function drawSpeechBubble() {
@@ -373,6 +413,72 @@ function drawParticles() {
   }
 }
 
+function drawActionCues(time) {
+  if (hotspotFocus) {
+    const alpha = Math.max(0, 1 - hotspotFocus.age / hotspotFocus.life);
+    ctx.save();
+    ctx.globalAlpha = 0.35 + alpha * 0.65;
+    drawHotspotHalo(ctx, hotspotFocus.hotspot, time, hotspotFocus.itemId ? 'hover' : 'reveal');
+    if (hotspotFocus.itemId) drawHotspotTag(ctx, hotspotFocus.hotspot, hotspotFocus.hotspot.x + hotspotFocus.hotspot.w / 2, hotspotFocus.hotspot.y - 8, true);
+    ctx.restore();
+  }
+
+  for (const link of actionLinks) {
+    const t = clamp(link.age / link.life, 0, 1);
+    const alpha = Math.sin((1 - t) * Math.PI * 0.5);
+    const floorY = SCENES[state.scene]?.floorY ?? 585;
+    const x1 = state.player.x + (link.x2 >= state.player.x ? 25 : -25);
+    const y1 = floorY - 86;
+    const midX = (x1 + link.x2) / 2;
+    const midY = Math.min(y1, link.y2) - 48;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.lineCap = 'round';
+    ctx.setLineDash([12, 8]);
+    ctx.lineDashOffset = -time * 90;
+    ctx.strokeStyle = 'rgba(255,238,180,0.38)';
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo(midX, midY, link.x2, link.y2);
+    ctx.stroke();
+    ctx.strokeStyle = link.color;
+    ctx.lineWidth = 3.4;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const travel = Math.min(1, t * 1.45);
+    const inv = 1 - travel;
+    const px = inv * inv * x1 + 2 * inv * travel * midX + travel * travel * link.x2;
+    const py = inv * inv * y1 + 2 * inv * travel * midY + travel * travel * link.y2;
+    ctx.fillStyle = link.color;
+    ctx.shadowColor = link.color;
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(px, py, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    const label = itemDisplayName(link.itemId).toUpperCase();
+    ctx.font = '800 11px Inter, system-ui, sans-serif';
+    const width = ctx.measureText(label).width + 18;
+    const lx = clamp(px - width / 2, 16, LOGICAL_WIDTH - width - 16);
+    const ly = clamp(py - 42, 94, LOGICAL_HEIGHT - 170);
+    ctx.fillStyle = 'rgba(7,24,25,0.9)';
+    ctx.strokeStyle = link.color;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(lx, ly, width, 22, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#fff0c7';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, lx + width / 2, ly + 11.5);
+    ctx.restore();
+  }
+}
+
 function drawWorld(time) {
   ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
   paintScene(ctx, state, time);
@@ -384,7 +490,7 @@ function drawWorld(time) {
     }
   }
 
-  drawLaras(ctx, state.player, scene.floorY, time);
+  drawLaras(ctx, state.player, scene.floorY, time, playerGesture);
   drawSpeechBubble();
 
   const reveal = state.revealHotspots;
@@ -405,6 +511,7 @@ function drawWorld(time) {
     drawHotspotTag(ctx, hoverHotspot, hoverHotspot.x + hoverHotspot.w / 2, hoverHotspot.y - 8, true);
   }
 
+  drawActionCues(time);
   drawParticles();
   paintWeather(ctx, state, time);
 
@@ -456,23 +563,30 @@ function updateHover(event) {
   mouse = { ...point, inside: true };
   hoverHotspot = hitTest(point.x, point.y);
   if (hoverHotspot) {
+    let activeUse = null;
+    for (let i = actionLinks.length - 1; i >= 0; i -= 1) {
+      const link = actionLinks[i];
+      if (link.hotspotId === hoverHotspot.id && link.age < link.life) {
+        activeUse = link;
+        break;
+      }
+    }
     const verb = state.selectedItem
       ? `Use ${itemDisplayName(state.selectedItem)} on ${hoverHotspot.label}`
-      : hoverHotspot.kind === 'exit'
-        ? `Go to ${hoverHotspot.label}`
-        : hoverHotspot.kind === 'character'
-          ? `Talk to ${hoverHotspot.label}`
-          : `Look at ${hoverHotspot.label}`;
+      : activeUse
+        ? `Use ${itemDisplayName(activeUse.itemId)} on ${activeUse.hotspotLabel}`
+        : hoverHotspot.kind === 'exit'
+          ? `Go to ${hoverHotspot.label}`
+          : hoverHotspot.kind === 'character'
+            ? `Talk to ${hoverHotspot.label}`
+            : `Look at ${hoverHotspot.label}`;
     elements.cursorLabel.textContent = verb;
     elements.cursorLabel.classList.add('visible');
     elements.cursorLabel.style.left = `${point.cssX}px`;
     elements.cursorLabel.style.top = `${point.cssY}px`;
-    elements.hotspotCaption.textContent = verb;
-    elements.hotspotCaption.classList.add('visible');
-    canvas.style.cursor = state.selectedItem ? 'copy' : hoverHotspot.kind === 'exit' ? 'pointer' : 'help';
+    canvas.style.cursor = state.selectedItem || activeUse ? 'copy' : hoverHotspot.kind === 'exit' ? 'pointer' : 'help';
   } else {
     elements.cursorLabel.classList.remove('visible');
-    elements.hotspotCaption.classList.remove('visible');
     canvas.style.cursor = 'crosshair';
   }
 }
@@ -482,7 +596,6 @@ canvas.addEventListener('mouseleave', () => {
   mouse.inside = false;
   hoverHotspot = null;
   elements.cursorLabel.classList.remove('visible');
-  elements.hotspotCaption.classList.remove('visible');
 });
 canvas.addEventListener('click', (event) => {
   if (!state.started || ui.signalOpen) return;

@@ -262,3 +262,74 @@ export function drawLeaf(ctx, x, y, length, width, angle, fill, vein = 'rgba(16,
   ctx.stroke();
   ctx.restore();
 }
+
+export function drawRainSplashes(ctx, time, floorY, intensity = 1, x0 = 20, x1 = 1260) {
+  ctx.save();
+  ctx.lineWidth = 1.2;
+  const count = Math.floor(34 * intensity);
+  for (let i = 0; i < count; i += 1) {
+    const lane = i % 4;
+    const cycle = (time * (1.15 + lane * 0.08) + i * 0.173) % 1;
+    const spread = x1 - x0;
+    const x = x0 + ((i * 97 + lane * 181) % 997) / 997 * spread;
+    const y = floorY + 8 + lane * 19 + ((i * 31) % 17);
+    const rx = 2 + cycle * 11;
+    const alpha = (1 - cycle) * 0.26 * intensity;
+    ctx.strokeStyle = `rgba(181,221,216,${alpha})`;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, 2.2 + cycle * 2.2, 0, Math.PI * 0.05, Math.PI * 0.95);
+    ctx.stroke();
+    if (cycle < 0.28) {
+      ctx.fillStyle = `rgba(203,232,226,${alpha * 1.25})`;
+      ctx.fillRect(x - 0.8, y - 8 - cycle * 12, 1.6, 6);
+    }
+  }
+  ctx.restore();
+}
+
+export function drawLightShaft(ctx, x, y, topWidth, bottomWidth, height, color = 'rgba(239,181,91,0.12)', lean = 0) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  const gradient = ctx.createLinearGradient(x, y, x + lean, y + height);
+  gradient.addColorStop(0, color);
+  gradient.addColorStop(0.72, color.replace(/0\.\d+\)/, '0.035)'));
+  gradient.addColorStop(1, 'rgba(0,0,0,0)');
+  polygon(ctx, [
+    [x - topWidth / 2, y],
+    [x + topWidth / 2, y],
+    [x + lean + bottomWidth / 2, y + height],
+    [x + lean - bottomWidth / 2, y + height],
+  ], gradient);
+  ctx.restore();
+}
+
+export function drawPainterlyGrain(ctx, seed = 77, alpha = 0.035) {
+  const random = rng(seed);
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  for (let i = 0; i < 150; i += 1) {
+    const x = random() * 1280;
+    const y = random() * 720;
+    const len = 12 + random() * 52;
+    const warm = random() > 0.5;
+    ctx.strokeStyle = warm ? '#e6b565' : '#77aaa3';
+    ctx.lineWidth = 0.45 + random() * 0.75;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + len * (random() - 0.35), y + len * (random() - 0.5) * 0.24);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+export function drawGroundReflection(ctx, x, y, w, h, color, alpha = 0.16) {
+  ctx.save();
+  const gradient = ctx.createLinearGradient(x, y, x, y + h);
+  gradient.addColorStop(0, color.replace('ALPHA', String(alpha)));
+  gradient.addColorStop(1, color.replace('ALPHA', '0'));
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.ellipse(x + w / 2, y + h * 0.28, w / 2, h * 0.32, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}

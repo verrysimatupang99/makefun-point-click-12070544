@@ -336,7 +336,7 @@ export function useItemOnHotspot(state, itemId, hotspot, hooks) {
       state.flags.cartOiled = true;
       consumeUse(state, itemId, hotspot.id);
       addNotebookClue(state, 'cart-oiled', 'paper-oil', 'Coconut oil freed the wedang cart winch; its crank can now lift out if Damas allows it.');
-      success('Coconut oil crawls into the rusted teeth. You work the winch back and forth until it moves with a low, ginger-scented creak.');
+      success('Oil sinks into the winch. It turns with a low, ginger-scented creak.');
       return;
 
     case 'bambooPole:bananaTree':
